@@ -1,0 +1,30 @@
+name: Java CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compile sources and tests with strict lint
+        run: |
+          mkdir -p out
+          javac -Xlint:all -Werror -d out $(find src tests -name "*.java")
+
+      - name: Run self-contained test suite
+        run: java -ea -cp out TestSuite
+
+      - name: Run non-interactive demo
+        run: java -cp out com.wajid.MainDemo
